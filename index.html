@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Ayesha 🎂💖</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg,#ffe6f0,#fff0f5);
+  height: 100vh;
+  width: 100vw;
+  text-align:center;
+}
+
+/* Falling hearts */
+.heart {
+  position: absolute;
+  font-size: 24px;
+  animation: fall linear infinite;
+  pointer-events:none;
+  opacity:0.8;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+}
+@keyframes fall {
+  0% {transform: translateY(-50px) rotate(0deg);}
+  100% {transform: translateY(110vh) rotate(360deg);}
+}
+
+/* Cake */
+#cake {
+  width: 320px;
+  height: 200px;
+  background:#f472b6;
+  margin:50px auto;
+  border-radius:25px;
+  position:relative;
+  box-shadow:0 15px 35px rgba(0,0,0,0.25);
+  transition:1s;
+}
+.layer1,.layer2{
+  position:absolute;
+  border-radius:18px;
+}
+.layer1{
+  width:280px;height:70px;
+  background:#ec4899;
+  bottom:70px;left:20px;
+}
+.layer2{
+  width:240px;height:70px;
+  background:#db2777;
+  bottom:140px;left:40px;
+}
+/* Candle */
+.candle{
+  width:16px;height:50px;
+  background:white;
+  position:absolute;
+  top:-50px;
+  left:152px;
+  border-radius:5px;
+  box-shadow:0 0 5px rgba(0,0,0,0.5);
+}
+.flame{
+  width:22px;height:28px;
+  background:radial-gradient(circle, yellow 30%, orange 60%, transparent 70%);
+  position:absolute;
+  top:-65px;
+  left:149px;
+  border-radius:50%;
+  cursor:pointer;
+  animation:flicker 0.2s infinite alternate;
+  box-shadow:0 0 10px yellow;
+}
+@keyframes flicker{
+  from{transform:scale(1);}
+  to{transform:scale(1.15);}
+}
+/* Smoke */
+.smoke{
+  position:absolute;
+  top:-90px;
+  left:152px;
+  width:10px;
+  height:30px;
+  background:linear-gradient(to top, rgba(200,200,200,0.3), transparent);
+  border-radius:50%;
+  animation:smokeRise 2s linear infinite;
+}
+@keyframes smokeRise{
+  0%{transform:translateY(0) scaleX(1);}
+  50%{transform:translateY(-20px) scaleX(1.2);}
+  100%{transform:translateY(-40px) scaleX(1);}
+}
+
+/* Messages */
+#message {
+  font-size:42px;
+  margin-top:30px;
+  color:#db2777;
+  text-shadow:0 0 20px #ff8aa0;
+  opacity:0;
+}
+
+/* Fireworks canvas */
+canvas{
+  position:fixed;
+  top:0; left:0;
+  pointer-events:none;
+}
+</style>
+</head>
+<body>
+
+<!-- Hearts -->
+<div id="message"></div>
+
+<div id="cake">
+  <div class="layer1"></div>
+  <div class="layer2"></div>
+  <div class="candle"></div>
+  <div class="flame" onclick="cutCake()"></div>
+  <div class="smoke"></div>
+</div>
+
+<canvas id="fireworks"></canvas>
+
+<script>
+// Hearts falling
+const heartEmojis = ["❤️","💖","💘","💝","💞","💓"];
+for(let i=0;i<50;i++){
+  const heart = document.createElement("div");
+  heart.className="heart";
+  heart.innerText=heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+  heart.style.left = Math.random()*window.innerWidth + "px";
+  heart.style.fontSize = (Math.random()*20+20) + "px";
+  heart.style.animationDuration = (Math.random()*5 + 5) + "s";
+  document.body.appendChild(heart);
+}
+
+// Typing message function
+function typeMessage(el,text,i,speed,callback){
+  if(i<text.length){
+    if(text[i]=="\n") el.innerHTML+="<br>";
+    else el.innerHTML+=text[i];
+    i++;
+    setTimeout(()=>typeMessage(el,text,i,speed,callback),speed);
+  } else if(callback) callback();
+}
+const messageEl = document.getElementById("message");
+const text1 = "🎉 Happy Birthday Ayesha! 🎉\nMay your day be full of love & joy 💖";
+
+// Show typing after short delay
+setTimeout(()=>{typeMessage(messageEl,text1,0,50);},500);
+
+// Cake cutting
+function cutCake(){
+  document.querySelector(".flame").style.display="none";
+  document.querySelector(".smoke").style.display="none";
+  document.getElementById("cake").style.transform="rotateY(20deg)";
+  startFireworks();
+  setTimeout(()=>{
+    const followMsg = document.createElement("div");
+    followMsg.style.fontSize="36px";
+    followMsg.style.color="#db2777";
+    followMsg.style.marginTop="20px";
+    followMsg.style.textShadow="0 0 15px #ff8aa0";
+    followMsg.innerHTML="May your year be full of happiness & success! ✨";
+    document.body.appendChild(followMsg);
+  },5000);
+}
+
+// Fireworks
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+let particles=[];
+function createFirework(){
+  let x=Math.random()*canvas.width;
+  let y=Math.random()*canvas.height/2;
+  for(let i=0;i<40;i++){
+    let angle=Math.random()*2*Math.PI;
+    let speed=Math.random()*5+2;
+    particles.push({x,y,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed,life:60,color:"hsl("+Math.random()*360+",100%,50%)"});
+  }
+}
+function animate(){
+  ctx.fillStyle="rgba(255,255,255,0.1)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i)=>{
+    p.x+=p.dx;
+    p.y+=p.dy;
+    p.life--;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,4,0,2*Math.PI);
+    ctx.fillStyle=p.color;
+    ctx.fill();
+    if(p.life<=0) particles.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+function startFireworks(){
+  let interval=setInterval(createFirework,300);
+  setTimeout(()=>clearInterval(interval),5000);
+}
+</script>
+
+</body>
+</html>
